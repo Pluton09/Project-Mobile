@@ -1,40 +1,92 @@
-import React, { createContext, useState } from 'react';
+import * as React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
-import NewsScreen from './NewsScreen';
-import DetailScreen from './DetailScreen';
-import ProfileScreen from './ProfileScreen';
+import Home from './screens/Home';
+import Detail from './screens/Detail';
+import Profile from './screens/Profile';
 
-export const ArticleContext = createContext(null);
-
+const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
+// Stack khusus untuk Home → Detail
+function ProfileStack() {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: '#FFFFFF', // putih
+        },
+        headerTintColor: '#000',
+        headerTitleStyle: {
+          fontWeight: 'bold',
+        },
+      }}
+    >
+      <Stack.Screen
+        name="ProfileMain"
+        component={Profile}
+        options={{ title: 'Profile' }}
+      />
+    </Stack.Navigator>
+  );
+}
+function HomeStack() {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: '#FFFFFF',
+        },
+        headerTintColor: '#000',
+        headerTitleStyle: {
+          fontWeight: 'bold',
+        },
+      }}
+    >
+      <Stack.Screen
+        name="HomeMain"
+        component={Home}
+        options={{ title: 'Home' }}
+      />
+      <Stack.Screen
+        name="Detail"
+        component={Detail}
+        options={{ title: 'Detail' }}
+      />
+    </Stack.Navigator>
+  );
+}
+
 export default function App() {
-  const [lastArticle, setLastArticle] = useState(null);
 
   return (
-    <ArticleContext.Provider value={{ lastArticle, setLastArticle }}>
-      <NavigationContainer>
-        <Tab.Navigator
-          screenOptions={({ route }) => ({
-            tabBarIcon: ({ focused, color, size }) => {
-              let icon;
-              if (route.name === 'Home') icon = focused ? 'home' : 'home-outline';
-              if (route.name === 'Detail') icon = focused ? 'newspaper' : 'newspaper-outline';
-              if (route.name === 'Profile') icon = focused ? 'person' : 'person-outline';
-              return <Icon name={icon} size={size} color={color} />;
-            },
-            tabBarActiveTintColor: '#2979FF',
-            tabBarInactiveTintColor: 'gray',
-          })}
-        >
-          <Tab.Screen name="Home" component={NewsScreen} />
-          <Tab.Screen name="Detail" component={DetailScreen} />
-          <Tab.Screen name="Profile" component={ProfileScreen} />
-        </Tab.Navigator>
-      </NavigationContainer>
-    </ArticleContext.Provider>
+    <NavigationContainer>
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          tabBarIcon: ({ focused, color, size }) => {
+  let iconName;
+
+  if (route.name === 'Home') {
+    iconName = focused ? 'home' : 'home-outline';
+  } else if (route.name === 'Profile') {
+    iconName = focused ? 'person' : 'person-outline';
+  }
+
+  return <Ionicons name={iconName} size={22} color={color} />;
+},
+          tabBarActiveTBackgroundolor: '#2196F3',
+          tabBarInactiveTintColor: 'white',
+          headerShown: false, tabBarStyle: {
+          backgroundColor: '#1e3047ff',
+    },
+        })}
+      >
+        <Tab.Screen name="Home" component={HomeStack} />
+        <Tab.Screen name="Profile" component={ProfileStack} />
+      </Tab.Navigator>
+    </NavigationContainer>
   );
 }

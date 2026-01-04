@@ -26,57 +26,62 @@ export default function NewsScreen() {
   const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [search, setSearch] = useState('');
+  const [nextPage, setNextPage] = useState(null);
 
   // ================= FETCH =================
-  const fetchNews = async (category = 'all') => {
-    try {
-      setLoading(true);
+  const fetchNews = async (category = 'all', pageToken = null) => {
+  try {
+    setLoading(true);
 
-      const categoryParam =
-        category !== 'all' ? `&category=${category}` : '';
+    const categoryParam =
+      category !== 'all' ? `&category=${category}` : '';
 
-      const response = await fetch(API_URL + categoryParam);
-      const json = await response.json();
+    const pageParam = pageToken ? `&page=${pageToken}` : '';
 
-      const results = Array.isArray(json.results) ? json.results : [];
+    const response = await fetch(
+      API_URL + categoryParam + pageParam
+    );
 
-      setAllArticles(results);
-      setPage(1);
-      setVisibleArticles(results.slice(0, PAGE_SIZE));
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
+    const json = await response.json();
+    const results = Array.isArray(json.results) ? json.results : [];
+
+    setNextPage(json.nextPage || null);
+
+    if (pageToken) {
+      setVisibleArticles(prev => [...prev, ...results]);
+    } else {
+      setVisibleArticles(results);
     }
-  };
+  } catch (e) {
+    console.error(e);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
-    fetchNews(selectedCategory);
-  }, [selectedCategory]);
+  fetchNews(selectedCategory);
+}, [selectedCategory]);
 
   // ================= SEARCH =================
   const filtered = allArticles.filter(item =>
     item.title?.toLowerCase().includes(search.toLowerCase())
   );
 
-  const loadMore = () => {
-    const nextPage = page + 1;
-    const start = (nextPage - 1) * PAGE_SIZE;
-    const end = start + PAGE_SIZE;
+ const loadMore = () => {
+  if (!loading && nextPage) {
+    fetchNews(selectedCategory, nextPage);
+  }
+};
 
-    const nextData = filtered.slice(start, end);
-
-    if (nextData.length > 0) {
-      setVisibleArticles(prev => [...prev, ...nextData]);
-      setPage(nextPage);
-    }
-  };
 
   // ================= ITEM =================
   const renderItem = ({ item }) => (
     <TouchableOpacity
       style={styles.card}
-      onPress={() => navigation.navigate('Detail', { article: item })}
+      onPress={() => navigation.navigate('Detail', { item })}
+
     >
       {item.image_url ? (
         <Image source={{ uri: item.image_url }} style={styles.image} />
@@ -99,7 +104,7 @@ export default function NewsScreen() {
   // ================= UI =================
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Berita Terkini</Text>
+      <Text style={styles.header}>CoreNews</Text>
 
       <TextInput
         style={styles.search}
@@ -138,17 +143,12 @@ export default function NewsScreen() {
         <ActivityIndicator size="large" />
       ) : (
         <FlatList
-          data={visibleArticles}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={renderItem}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
-          ListEmptyComponent={
-            <Text style={styles.emptyText}>
-              Tidak ada berita
-            </Text>
-          }
-        />
+  data={visibleArticles}
+  renderItem={renderItem}
+  keyExtractor={(item, index) => index.toString()}
+  onEndReached={loadMore}
+  onEndReachedThreshold={0.5}
+/>
       )}
     </View>
   );
@@ -156,10 +156,10 @@ export default function NewsScreen() {
 
 // ================= STYLE =================
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  header: { fontSize: 22, fontWeight: 'bold', marginBottom: 10 },
+  container: { flex: 1, padding: 16, backgroundColor: '#bacde2ff' },
+  header: { fontSize: 22, fontWeight: 'bold', marginBottom: 10, color : '#22405fff', fontFamily: 'monospace' },
   search: {
-    borderWidth: 1,
+    backgroundColor: '#fff',
     borderRadius: 8,
     padding: 10,
     marginBottom: 10,
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   card: {
-    borderWidth: 1,
+    backgroundColor: '#d1dde7ff',
     borderRadius: 10,
     marginBottom: 12,
     overflow: 'hidden',
