@@ -1,19 +1,71 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 
-export default function Profile() {
+export default function Profile({ navigation }) {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Profil Pengguna</Text>
-      <Text style={styles.text}>Nama: Erfian Junianto</Text>
-      <Text style={styles.text}>Profesi: Dosen</Text>
-      <Text style={styles.text}>Keahlian: Praktisi IT dan Digital Marketing</Text>
+      <View style={styles.card}>
+        <Image
+          source={{ uri: 'https://i.pravatar.cc/150' }}
+          style={styles.avatar}
+        />
+        <Text style={styles.name}>CoreNews</Text>
+        <Text style={styles.version}>Versi 1.0.0</Text>
+      </View>
+
+      <TouchableOpacity
+        style={styles.menu}
+        onPress={() => navigation.navigate('About')}
+      >
+        <Text style={styles.menuText}>ℹ️ Tentang Aplikasi</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.menu}
+        onPress={() => navigation.navigate('Members')}
+      >
+        <Text style={styles.menuText}>👥 Anggota Kelompok</Text>
+      </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#bacde2ff', padding: 16 },
-  title: { fontSize: 22, fontWeight: '600', marginBottom: 10 },
-  text: { fontSize: 16, marginVertical: 2 },
+  container: {
+    flex: 1,
+    backgroundColor: '#bacde2ff',
+    padding: 20,
+  },
+  card: {
+    backgroundColor: '#edfafe',
+    alignItems: 'center',
+    padding: 20,
+    borderRadius: 16,
+    marginBottom: 24,
+    elevation: 4,
+  },
+  avatar: {
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    marginBottom: 12,
+  },
+  name: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  version: {
+    color: '#64748b',
+  },
+  menu: {
+    backgroundColor: '#d1dde7ff',
+    padding: 16,
+    borderRadius: 14,
+    marginBottom: 12,
+    elevation: 2,
+  },
+  menuText: {
+    fontSize: 16,
+    fontWeight: '500',
+  },
 });

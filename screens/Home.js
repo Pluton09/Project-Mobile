@@ -48,10 +48,12 @@ export default function NewsScreen() {
     setNextPage(json.nextPage || null);
 
     if (pageToken) {
-      setVisibleArticles(prev => [...prev, ...results]);
-    } else {
-      setVisibleArticles(results);
-    }
+setVisibleArticles(prev => [...prev, ...results]);
+setAllArticles(prev => [...prev, ...results]);
+} else {
+setVisibleArticles(results);
+setAllArticles(results);
+}
   } catch (e) {
     console.error(e);
   } finally {
