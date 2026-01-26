@@ -6,7 +6,7 @@ export default function Profile({ navigation }) {
     <View style={styles.container}>
       <View style={styles.card}>
         <Image
-          source={{ uri: 'https://i.pravatar.cc/150' }}
+          source={require('./corenews.jpeg')}
           style={styles.avatar}
         />
         <Text style={styles.name}>CoreNews</Text>
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 90,
     height: 90,
-    borderRadius: 45,
+    resizeMode: 'contain', // biar logo tidak kepotong
     marginBottom: 12,
   },
   name: {
